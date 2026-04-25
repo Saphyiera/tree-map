@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum TreeStatus {
+  HEALTHY
+  MONITORING
+  CRITICAL
+}
+
+enum LogType {
+  FERTILIZE
+  PRUNE
+  SPRAY
+  INSPECT
+  OTHER
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  password  String
+  role      Role      @default(STAFF)
+  createdAt DateTime  @default(now())
+  logs      CareLog[]
+}
+
+model TreeCategory {
+  id           String   @id @default(cuid())
+  nameVi       String
+  nameEn       String?
+  nameSci      String?
+  flowerSeason String?
+  flowerColor  String?
+  growthRate   String?
+  ecology      String?
+  fengShui     String?
+  imageUrl     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  trees        Tree[]
+}
+
+model Tree {
+  id         String       @id @default(cuid())
+  qrCode     String       @unique @default(cuid())
+  categoryId String
+  category   TreeCategory @relation(fields: [categoryId], references: [id])
+  x          Float
+  y          Float
+  status     TreeStatus   @default(HEALTHY)
+  nursery    String?
+  plantedAt  DateTime?
+  notes      String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  logs       CareLog[]
+}
+
+model CareLog {
+  id        String   @id @default(cuid())
+  treeId    String
+  tree      Tree     @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      LogType
+  content   String
+  createdAt DateTime @default(now())
+}
